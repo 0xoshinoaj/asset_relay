@@ -1,0 +1,54 @@
+# =====================================================
+# 歸集工具主要設定
+# =====================================================
+
+[network]
+# 對應 utils/rpc.toml [chains.<key>] 的 key
+# 例如：eth_mainnet / bsc_mainnet / base_mainnet / op_mainnet / polygon_mainnet
+chain = "bsc_mainnet"
+
+[token]
+# 要歸集的 ERC20 token 合約地址 (請改成實際地址)
+address = "0x5f65cce050fca1b5f6cf9b51279d2d9fb8ac30bd"
+# 顯示用名稱 (僅用於 log)；實際 symbol 會從鏈上讀取
+label   = "A_TOKEN"
+
+[gas]
+# ERC20 transfer 預估 gas limit (USDT/USDC 一般約 60000~80000，留 buffer)
+erc20_gas_limit = 100000
+# 純 ETH transfer 固定 21000
+eth_gas_limit = 21000
+# gas price 加成 (避免被 mempool 卡住)；最終 = baseFee * multiplier
+gas_price_multiplier = 1.15
+# 從安全錢包 fund 給目標錢包時，多送幾倍預估 gas (預留 gas price 跳動 buffer)
+funding_gas_multiplier = 1.4
+# 是否優先使用 EIP-1559 (type-2)；若 RPC/鏈不支援會自動 fallback 成 legacy
+use_eip1559 = true
+
+[execution]
+# 每個錢包步驟之間的延遲秒數 (避免 nonce/RPC 同步問題)
+step_delay_seconds = 3
+# 每個錢包之間的延遲秒數
+wallet_delay_seconds = 5
+# 等待交易上鏈超時 (秒)
+tx_timeout_seconds = 120
+# 確認 block 數
+confirmations = 1
+# token 餘額 < 此最小值 (raw / wei) 視為 0，跳過該錢包
+min_token_amount = 1
+# 將剩餘 ETH 轉回前，必須留多少 wei 作為 buffer (除 gas 成本外)
+dust_safety_buffer_wei = 0
+# 若同時有 native gas 但沒 token，是否仍把剩餘 native 收回
+sweep_dust_when_no_token = true
+# 健康檢查每個候選 RPC 的逾時 (秒)；超過就試下一個
+rpc_health_timeout_seconds = 5.0
+
+[paths]
+# 被盜錢包私鑰列表 (每行一支私鑰，0x 開頭可省略；# 開頭視為註解)
+keys_file = "compromised_keys.txt"
+
+[runtime]
+# 預演模式：不實際送出交易，只印出計畫 (建議第一次先設為 true)
+dry_run = false
+# 失敗時是否繼續處理下一個錢包
+continue_on_error = true
